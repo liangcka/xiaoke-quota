@@ -55,7 +55,11 @@ namespace ClaudeNiangWatch
                     if (QueryFullProcessImageName(h, 0, PathBuf, ref n))
                     {
                         string p = PathBuf.ToString().ToLowerInvariant();
-                        r = p.EndsWith("\\claude.exe") && (p.Contains("\\windowsapps\\claude_") || p.Contains("\\anthropicclaude\\"));
+                        // 也认自定义安装位置（例如 D:\Claude-API\app\claude.exe）：只要不是 Claude Code CLI（...\claude-code\<版本>\ 或 ~\.local\bin\）就算。
+                        // 窗口类名 Chrome_WidgetWin_* 已经排除了控制台程序，这里只是再保险一下。
+                        r = p.EndsWith("\\claude.exe")
+                            && (p.Contains("\\windowsapps\\claude_") || p.Contains("\\anthropicclaude\\")
+                                || (!p.Contains("\\claude-code\\") && !p.Contains("\\.local\\bin\\")));
                     }
                 }
                 finally { CloseHandle(h); }
